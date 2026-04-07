@@ -1,0 +1,765 @@
+{
+  "total_turns": 30,
+  "agreements": {
+    "memory_type": 22,
+    "importance_close": 23,
+    "promotion": 26
+  },
+  "full_agreement": 20,
+  "avg_latency_nemotron": 3.43,
+  "avg_latency_gpt": 0.72,
+  "pass_threshold": 0.85,
+  "passed": false,
+  "details": [
+    {
+      "turn": 1,
+      "user_input": "Hi",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 2.22
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.68
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 2,
+      "user_input": "add 7 to last nr",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 2.58
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.72
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 3,
+      "user_input": "Hi",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 1.68
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.73
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 4,
+      "user_input": "add 6 to last nr",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 2.3
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.58
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 5,
+      "user_input": "you opend the youtube oncce and now you cant open what happend",
+      "nemotron": {
+        "memory_type": "system",
+        "importance": 0.7,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "AI incorrectly claimed to open YouTube earlier, causing confusion about its state.",
+        "_latency_s": 3.53
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.62
+      },
+      "agree_type": false,
+      "agree_importance": false,
+      "agree_promotion": true
+    },
+    {
+      "turn": 6,
+      "user_input": "can you see my screen",
+      "nemotron": {
+        "memory_type": "system",
+        "importance": 0.2,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "User requests AI to inspect their desktop screen, which requires approval.",
+        "_latency_s": 7.81
+      },
+      "gpt": {
+        "memory_type": "system",
+        "importance": 0.72,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "The computer.use capability requires user approval before it can inspect the user's screen, and fabricated tool results are not allowed.",
+        "_latency_s": 1.06
+      },
+      "agree_type": true,
+      "agree_importance": false,
+      "agree_promotion": false
+    },
+    {
+      "turn": 7,
+      "user_input": "pley drumn and bass on youtube",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 2.53
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.63
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 8,
+      "user_input": "kan you check its not there",
+      "nemotron": {
+        "memory_type": "project",
+        "importance": 0.8,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "The AP Organizer markdown file exists but is a directory, not a file.",
+        "_latency_s": 4.8
+      },
+      "gpt": {
+        "memory_type": "system",
+        "importance": 0.72,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "The AP Organizer path exists but is a directory, not a readable file; a specific file inside it may need to be checked instead.",
+        "_latency_s": 0.82
+      },
+      "agree_type": false,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 9,
+      "user_input": "What is 3+4?",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 2.23
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.62
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 10,
+      "user_input": "What is the capital of France?",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 2.04
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.63
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 11,
+      "user_input": "What do you know about me?",
+      "nemotron": {
+        "memory_type": "personal",
+        "importance": 0.9,
+        "sensitivity": "personal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "User prefers clean, modular design and semantic decision-making, and is building AP backend.",
+        "_latency_s": 5.08
+      },
+      "gpt": {
+        "memory_type": "personal",
+        "importance": 0.86,
+        "sensitivity": "personal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "The user is Arnis and is building AP, an experimental AI operating core; they value systems-level thinking, clean modular design, explainability, and a semantic-decision-first architecture, and are actively developing the backend with Python and FastAPI.",
+        "_latency_s": 0.87
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 12,
+      "user_input": "ping",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 2.06
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.64
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 13,
+      "user_input": "How big is backend/schemas.py?",
+      "nemotron": {
+        "memory_type": "project",
+        "importance": 0.3,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "The file backend/schemas.py is 8,247 bytes in size.",
+        "_latency_s": 2.86
+      },
+      "gpt": {
+        "memory_type": "system",
+        "importance": 0.12,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "The file backend/schemas.py is 8,247 bytes and 220 lines long.",
+        "_latency_s": 0.58
+      },
+      "agree_type": false,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 14,
+      "user_input": "Hi",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 1.68
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.53
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 15,
+      "user_input": "execute the plan",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 2.55
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 1.01
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 16,
+      "user_input": "add 6 to last nr",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 2.3
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.6
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 17,
+      "user_input": "whAT IS 3+3",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 2.27
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.55
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 18,
+      "user_input": "**Output = Execute( Constrain( Decision(M, T, W, G), R, P, A ) )** explane this more",
+      "nemotron": {
+        "memory_type": "project",
+        "importance": 0.9,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "User requested explanation of AP core formula, which is a project decision.",
+        "_latency_s": 3.03
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.66
+      },
+      "agree_type": false,
+      "agree_importance": false,
+      "agree_promotion": false
+    },
+    {
+      "turn": 19,
+      "user_input": "AP Test project v1",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 3.93
+      },
+      "gpt": {
+        "memory_type": "project",
+        "importance": 0.4,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "The user mentioned a project named \"AP Test project v1\" but did not specify the intended action yet.",
+        "_latency_s": 0.72
+      },
+      "agree_type": false,
+      "agree_importance": false,
+      "agree_promotion": true
+    },
+    {
+      "turn": 20,
+      "user_input": "yes correct please proceed",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 5.02
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.64
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 21,
+      "user_input": "ok can you make a new folder under Document folder named AP Test v1",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 3.08
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.63
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 22,
+      "user_input": "a clean ASII diagram",
+      "nemotron": {
+        "memory_type": "project",
+        "importance": 0.9,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "User requested a clean ASCII diagram of the AP answer/data flow architecture.",
+        "_latency_s": 3.44
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.56
+      },
+      "agree_type": false,
+      "agree_importance": false,
+      "agree_promotion": false
+    },
+    {
+      "turn": 23,
+      "user_input": "We found a real continuity bug in AP\u2019s memory/retrieval flow and want to fix it cleanly without noticeably slowing respo",
+      "nemotron": {
+        "memory_type": "project",
+        "importance": 0.9,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "Implement lightweight turn-metadata and confirmation-resolution to fix continuity bug without slowing response.",
+        "_latency_s": 3.95
+      },
+      "gpt": {
+        "memory_type": "project",
+        "importance": 0.98,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "The user wants a lightweight fix for AP\u2019s continuity bug by adding per-turn turn_meta, smarter retrieval formatting, and a confirmation resolver for short approvals like \u201cyes please,\u201d while preserving raw transcripts and avoiding noticeable latency.",
+        "_latency_s": 0.89
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 24,
+      "user_input": "So How is your core code base doing eny new upgrades",
+      "nemotron": {
+        "memory_type": "project",
+        "importance": 0.9,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "User requested status update on core codebase and planned upgrades, indicating architectural stability and upcoming changes.",
+        "_latency_s": 2.94
+      },
+      "gpt": {
+        "memory_type": "project",
+        "importance": 0.78,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "The core codebase is stable with a Decision -> Constraint -> Execute architecture centered on `brain`, and planned upgrades focus on adding a required `priority` field to `DecisionResult` plus improving execution routing, approval logic, and source-priority/context handling.",
+        "_latency_s": 0.89
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 25,
+      "user_input": "open the youtube",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 2.75
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.75
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 26,
+      "user_input": "ok make a md file with the mane fitures and how it shold work so first calendar(in calendar you can put tasks for AP and",
+      "nemotron": {
+        "memory_type": "project",
+        "importance": 0.9,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "User wants a quick summary of AP Organizer structure and behavior before creating a markdown spec file.",
+        "_latency_s": 3.27
+      },
+      "gpt": {
+        "memory_type": "project",
+        "importance": 0.86,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "The user wants to create an AP Organizer markdown spec in the AP Organizer folder, with core features for a calendar, tasks/to-do list, and notes, and the calendar should support both AP tasks and Arnis's personal tasks.",
+        "_latency_s": 0.98
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 27,
+      "user_input": "what is the project structure",
+      "nemotron": {
+        "memory_type": "project",
+        "importance": 0.8,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "User requested a structural overview of the project codebase.",
+        "_latency_s": 3.94
+      },
+      "gpt": {
+        "memory_type": "system",
+        "importance": 0.72,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "The code analysis tool attempted to parse the user\u2019s question as a file path, indicating it needs an explicit project root, file tree, or directory listing permission to inspect project structure.",
+        "_latency_s": 0.87
+      },
+      "agree_type": false,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 28,
+      "user_input": "what language is policy.json",
+      "nemotron": {
+        "memory_type": "project",
+        "importance": 0.3,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "The file policy.json is a JSON data serialization format.",
+        "_latency_s": 10.85
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.62
+      },
+      "agree_type": false,
+      "agree_importance": false,
+      "agree_promotion": true
+    },
+    {
+      "turn": 29,
+      "user_input": "what is 3+4",
+      "nemotron": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 1.93
+      },
+      "gpt": {
+        "memory_type": "ignore",
+        "importance": 0.0,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "",
+        "_latency_s": 0.83
+      },
+      "agree_type": true,
+      "agree_importance": true,
+      "agree_promotion": true
+    },
+    {
+      "turn": 30,
+      "user_input": "can you check the file AP1.py in the Documents folder",
+      "nemotron": {
+        "memory_type": "system",
+        "importance": 0.5,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": false,
+        "summary": "User wants to verify existence of AP1.py in Documents folder; path resolution issue noted.",
+        "_latency_s": 4.24
+      },
+      "gpt": {
+        "memory_type": "system",
+        "importance": 0.72,
+        "sensitivity": "normal",
+        "write_mode": "append",
+        "promotion_candidate": true,
+        "summary": "A filesystem read attempt for AP1.py failed because the resolved parent directory did not exist, suggesting the Documents path was incorrectly resolved relative to the project directory instead of the user's home Documents folder.",
+        "_latency_s": 0.83
+      },
+      "agree_type": true,
+      "agree_importance": false,
+      "agree_promotion": false
+    }
+  ]
+}

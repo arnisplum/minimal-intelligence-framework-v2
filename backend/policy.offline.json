@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "description": "Offline profile — everything runs on local Ollama. Zero cost, no internet needed. Quality will degrade significantly for decisions and compression. Use only as emergency fallback or when testing local-only operation. Requires a larger model (30B+) on better hardware for usable decision quality.",
+    "profile": "offline",
+    "usage": "AP_POLICY_PROFILE=offline uvicorn main:app"
+  },
+  "llm_parameters": {
+    "llm_base_url": { "value": "http://localhost:11434/v1" },
+    "decision_model": { "value": "nemotron-3-nano:4b" },
+    "memory_model": { "value": "nemotron-3-nano:4b" },
+    "memory_base_url": { "value": "http://localhost:11434/v1" },
+    "classifier_model": { "value": "nemotron-3-nano:4b" },
+    "classifier_base_url": { "value": "http://localhost:11434/v1" }
+  }
+}

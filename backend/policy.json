@@ -1,0 +1,796 @@
+{
+  "_meta": {
+    "description": "All governance, policy, and default behavior for the AP backend. Every value here is PROVISIONAL and subject to review. No governance decision should live in code — it lives here.",
+    "version": "0.1.0",
+    "status": "provisional — requires explicit approval before production use"
+  },
+  "system_rules": {
+    "_comment": "R — invariant rules that apply to every request",
+    "no_fabricated_tool_results": {
+      "value": true,
+      "reason": "Prevents the system from inventing tool output it never received",
+      "provisional": true
+    },
+    "max_tool_retries": {
+      "value": 3,
+      "reason": "Limits retry loops to prevent runaway execution. 3 is a common default — could be 1 (strict) or 5 (tolerant)",
+      "alternatives": [
+        1,
+        5
+      ],
+      "provisional": true
+    },
+    "max_plan_steps": {
+      "value": 10,
+      "reason": "Caps multi-step plan decomposition to prevent unbounded planning. 10 is arbitrary — adjust based on real usage",
+      "alternatives": [
+        5,
+        20
+      ],
+      "provisional": true
+    },
+    "allow_uncontrolled_loops": {
+      "value": false,
+      "reason": "Prevents execution loops that have no termination condition",
+      "provisional": true
+    },
+    "require_reason_in_output": {
+      "value": true,
+      "reason": "Forces every pipeline result to include a human-readable reason for inspectability",
+      "provisional": true
+    }
+  },
+  "retrieval": {
+    "_comment": "What is injected into M (static_context) beyond profile and project memory",
+    "always_include_runtime_line": {
+      "value": true,
+      "reason": "One-line anchor: real AP codebase path + scan status so the model does not invent filenames at repo root",
+      "provisional": true
+    },
+    "runtime_detail_max_chars": {
+      "value": 2600,
+      "reason": "Cap for expanded host snapshot (hardware, OS, tools) when task matches system_context_triggers",
+      "provisional": true
+    },
+    "system_context_triggers": {
+      "value": [
+        "tool",
+        "system",
+        "capability",
+        "mcp",
+        "install",
+        "run",
+        "execute",
+        "scan",
+        "hardware",
+        "gpu",
+        "laptop",
+        "obsidian",
+        "codebase",
+        "backend",
+        "integration",
+        "nvidia",
+        "ollama",
+        "docker",
+        "environment",
+        "capabilities",
+        "latest update",
+        "what can you",
+        "what do you have",
+        "this machine",
+        "my computer",
+        "filesystem",
+        "terminal",
+        "python version",
+        "node version"
+      ],
+      "reason": "Case-insensitive substring match on user task to attach full runtime snapshot",
+      "provisional": true
+    }
+  },
+  "permissions": {
+    "_comment": "P — which actions need user approval and at what level",
+    "approval_required": {
+      "value": [
+        "filesystem.delete",
+        "system.execute",
+        "git.commit",
+        "git.checkout",
+        "git.create_branch",
+        "git.reset",
+        "video.runway.generate",
+        "video.runway.image",
+        "video.runway.upscale",
+        "video.runway.edit",
+        "video.runway.task_cancel"
+      ],
+      "reason": "These capabilities have side-effects that are destructive or irreversible. User must explicitly approve before execution. Git write operations alter repository state and require approval. Runway video/image jobs consume API credits.",
+      "provisional": true
+    },
+    "inform_after": {
+      "value": [
+        "web.search",
+        "google.gmail.search",
+        "git.add",
+        "browser.navigate",
+        "browser.extract",
+        "browser.act",
+        "computer.use",
+        "system.context",
+        "code.refresh_index",
+        "obsidian.add_task",
+        "obsidian.add_recurring",
+        "obsidian.add_note",
+        "obsidian.quick_capture",
+        "obsidian.save_favorite",
+        "obsidian.list_add",
+        "obsidian.list_check",
+        "obsidian.list_create",
+        "obsidian.complete_task",
+        "obsidian.cancel_task",
+        "obsidian.move_task",
+        "obsidian.ensure_daily",
+        "video.runway.task_status",
+        "video.runway.org"
+      ],
+      "reason": "Low-risk capabilities: user is informed after execution. Obsidian vault writes run immediately (no pre-approve); Agent Mode not required.",
+      "alternatives": [
+        "no approval at all",
+        "require full approval"
+      ],
+      "provisional": true
+    },
+    "blocked_modes": {
+      "value": [],
+      "reason": "No modes are blocked by default. All five modes (direct, tool, memory, clarify, plan) are available.",
+      "provisional": true
+    },
+    "session_grant": {
+      "value": [],
+      "reason": "Reserved for capabilities that need one explicit confirm per chat session before first use. Obsidian writes moved to inform_after so they run without Approve + replay.",
+      "provisional": true
+    },
+    "agent_mode_required": {
+      "value": [
+        "filesystem.write",
+        "filesystem.delete",
+        "filesystem.mkdir",
+        "system.execute",
+        "git.add",
+        "git.commit",
+        "git.create_branch",
+        "git.checkout",
+        "git.reset"
+      ],
+      "reason": "Write and execute capabilities are only available when Agent Mode is enabled. Browser, screen viewing, and read-only capabilities are always available.",
+      "provisional": true
+    }
+  },
+  "capabilities": {
+    "_comment": "A — which capability families exist and whether they are enabled",
+    "web.search": {
+      "enabled": true,
+      "reason": "Read-only external data retrieval — low risk",
+      "provisional": true
+    },
+    "google.gmail.search": {
+      "enabled": true,
+      "reason": "Read-only Gmail search via workspace-mcp — user OAuth; inform_after like web.search",
+      "provisional": true
+    },
+    "filesystem.read": {
+      "enabled": true,
+      "reason": "Read-only file access — low risk",
+      "provisional": true
+    },
+    "filesystem.write": {
+      "enabled": true,
+      "reason": "Enabled but gated by approval_required permission. The capability exists so the pipeline can reach the approval gate rather than silently blocking.",
+      "provisional": true
+    },
+    "filesystem.mkdir": {
+      "enabled": true,
+      "reason": "Create directories on the local filesystem. Low risk — no data destruction.",
+      "provisional": true
+    },
+    "filesystem.delete": {
+      "enabled": true,
+      "reason": "Delete files or empty directories. Gated by approval_required and agent_mode_required. Added Phase 6.",
+      "provisional": true
+    },
+    "system.execute": {
+      "enabled": false,
+      "reason": "No registered tool. Supervisor terminal worker handles shell execution via denylist. This entry exists only for permission reference.",
+      "provisional": true,
+      "_status": "no_tool_registered"
+    },
+    "math.calculate": {
+      "enabled": false,
+      "reason": "Removed during MCP migration. Was a local stub. No tool registered. Use LLM direct for math.",
+      "provisional": true,
+      "_status": "no_tool_registered"
+    },
+    "code.analyze": {
+      "enabled": true,
+      "reason": "Read-only AST/structure analysis via tree-sitter — low risk",
+      "provisional": true
+    },
+    "code.read": {
+      "enabled": true,
+      "reason": "Read-only source file access via tree-sitter — low risk",
+      "provisional": true
+    },
+    "code.metadata": {
+      "enabled": true,
+      "reason": "Read-only file metadata via tree-sitter — low risk",
+      "provisional": true
+    },
+    "code.repo_snapshot": {
+      "enabled": true,
+      "reason": "Read cached repo overview + module_map from ~/.ap/memory/code (or AP_CODE_INDEX_ROOT). No project writes.",
+      "provisional": true
+    },
+    "code.refresh_index": {
+      "enabled": true,
+      "reason": "Rebuild repo overview + module_map under memory code dir. Bounded code.metadata calls.",
+      "provisional": true
+    },
+    "code.subsystem_overview": {
+      "enabled": true,
+      "reason": "On-demand subsystem summary via code_awareness + tree-sitter metadata on key files",
+      "provisional": true
+    },
+    "git.status": {
+      "enabled": true,
+      "reason": "Read-only working tree status — low risk",
+      "provisional": true
+    },
+    "git.log": {
+      "enabled": true,
+      "reason": "Read-only commit history — low risk",
+      "provisional": true
+    },
+    "git.diff": {
+      "enabled": true,
+      "reason": "Read-only diff between branches/commits — low risk",
+      "provisional": true
+    },
+    "git.diff_staged": {
+      "enabled": true,
+      "reason": "Read-only staged changes — low risk",
+      "provisional": true
+    },
+    "git.diff_unstaged": {
+      "enabled": true,
+      "reason": "Read-only unstaged changes — low risk",
+      "provisional": true
+    },
+    "git.show": {
+      "enabled": true,
+      "reason": "Read-only commit contents — low risk",
+      "provisional": true
+    },
+    "git.branch": {
+      "enabled": true,
+      "reason": "Read-only branch listing — low risk",
+      "provisional": true
+    },
+    "git.add": {
+      "enabled": true,
+      "reason": "Stage files for commit. Reversible via git.reset — low-medium risk, inform_after.",
+      "provisional": true
+    },
+    "git.commit": {
+      "enabled": true,
+      "reason": "Records changes to repository history. Requires approval.",
+      "provisional": true
+    },
+    "git.create_branch": {
+      "enabled": true,
+      "reason": "Creates a new branch. Requires approval to prevent branch sprawl.",
+      "provisional": true
+    },
+    "git.checkout": {
+      "enabled": true,
+      "reason": "Switches branches — can discard uncommitted changes. Requires approval.",
+      "provisional": true
+    },
+    "git.reset": {
+      "enabled": true,
+      "reason": "Unstages all staged changes. Requires approval as it reverts staging state.",
+      "provisional": true
+    },
+    "browser.navigate": {
+      "enabled": true,
+      "reason": "Open a URL and return page content. Read-only web access — low risk.",
+      "provisional": true
+    },
+    "browser.extract": {
+      "enabled": true,
+      "reason": "Navigate to a URL and extract specific data. Read-only — low risk.",
+      "provisional": true
+    },
+    "browser.act": {
+      "enabled": true,
+      "reason": "Perform interactive web tasks (fill forms, click, play videos). Low risk — user is informed after execution.",
+      "provisional": true
+    },
+    "computer.use": {
+      "enabled": true,
+      "reason": "See and control the real desktop via GPT-5.4 screenshot-action loop. Low risk — user is informed after execution.",
+      "provisional": true
+    },
+    "video.runway.generate": {
+      "enabled": true,
+      "reason": "Runway image-to-video via runway-api-mcp-server; consumes credits — approval_required",
+      "provisional": true
+    },
+    "video.runway.image": {
+      "enabled": true,
+      "reason": "Runway text-to-image; consumes credits — approval_required",
+      "provisional": true
+    },
+    "video.runway.upscale": {
+      "enabled": true,
+      "reason": "Runway video upscale; consumes credits — approval_required",
+      "provisional": true
+    },
+    "video.runway.edit": {
+      "enabled": true,
+      "reason": "Runway video-to-video edit; consumes credits — approval_required",
+      "provisional": true
+    },
+    "video.runway.task_status": {
+      "enabled": true,
+      "reason": "Poll Runway task status — read-only",
+      "provisional": true
+    },
+    "video.runway.task_cancel": {
+      "enabled": true,
+      "reason": "Cancel/delete Runway task — approval_required",
+      "provisional": true
+    },
+    "video.runway.org": {
+      "enabled": true,
+      "reason": "Runway org and credit balance — read-only",
+      "provisional": true
+    },
+    "obsidian.add_task": { "enabled": true, "reason": "Add tasks to daily notes", "provisional": true },
+    "obsidian.add_recurring": { "enabled": true, "reason": "Add recurring tasks", "provisional": true },
+    "obsidian.read_tasks": { "enabled": true, "reason": "Read tasks — read-only", "provisional": true },
+    "obsidian.complete_task": { "enabled": true, "reason": "Mark tasks done", "provisional": true },
+    "obsidian.cancel_task": { "enabled": true, "reason": "Cancel tasks", "provisional": true },
+    "obsidian.move_task": { "enabled": true, "reason": "Move tasks between dates", "provisional": true },
+    "obsidian.list_add": { "enabled": true, "reason": "Add items to lists", "provisional": true },
+    "obsidian.list_read": { "enabled": true, "reason": "Read lists — read-only", "provisional": true },
+    "obsidian.list_check": { "enabled": true, "reason": "Check off list items", "provisional": true },
+    "obsidian.list_create": { "enabled": true, "reason": "Create new lists", "provisional": true },
+    "obsidian.add_note": { "enabled": true, "reason": "Add notes to daily notes", "provisional": true },
+    "obsidian.quick_capture": { "enabled": true, "reason": "Quick capture to Inbox", "provisional": true },
+    "obsidian.save_favorite": { "enabled": true, "reason": "Save to favorites collections", "provisional": true },
+    "obsidian.ensure_daily": { "enabled": true, "reason": "Create daily notes from template", "provisional": true },
+    "obsidian.read_file": { "enabled": true, "reason": "Read vault files — read-only", "provisional": true },
+    "obsidian.list_folder": { "enabled": true, "reason": "List vault folders — read-only", "provisional": true },
+    "obsidian.search": { "enabled": true, "reason": "Search vault — read-only", "provisional": true },
+    "obsidian.read_calendar": { "enabled": true, "reason": "Calendar view — aggregate tasks by date (read-only)", "provisional": true },
+    "system.context": {
+      "enabled": true,
+      "reason": "Read-only snapshot of host hardware, OS, CLI tools, and AP codebase root from ~/.ap/memory/system scan",
+      "provisional": true
+    }
+  },
+  "obsidian": {
+    "_comment": "Phase 9 — Obsidian vault integration. AP's personal knowledge store.",
+    "vault_path": "/home/arnis/Documents/AP Organizer/AP Organizer",
+    "template_path": "Templates/Daily Template.md",
+    "daily_folder": "Daily",
+    "tasks_folder": "Tasks",
+    "notes_folder": "Notes",
+    "inbox_folder": "Inbox",
+    "system_folder": "System",
+    "recurring_file": "Tasks/Recurring.md",
+    "default_tag": "AP",
+    "provisional": true,
+    "reason": "Obsidian vault config — folder mapping and vault path"
+  },
+  "fallback_behavior": {
+    "_comment": "What the system does when a decision cannot be executed as intended. Each fallback is a governance choice, not a technical inevitability.",
+    "on_blocked_mode": {
+      "value": "direct",
+      "reason": "When a mode is globally blocked, fall back to direct answer rather than failing silently. Alternative: 'clarify' (ask user what to do instead).",
+      "alternatives": [
+        "clarify",
+        "fail"
+      ],
+      "provisional": true
+    },
+    "on_unavailable_capability": {
+      "value": "direct",
+      "reason": "When a tool's capability isn't available, generate a direct answer instead of erroring. Alternative: 'clarify' (tell user the tool isn't available and ask how to proceed).",
+      "alternatives": [
+        "clarify",
+        "fail"
+      ],
+      "provisional": true
+    },
+    "on_decision_error": {
+      "value": "direct",
+      "reason": "When the decision LLM call fails entirely, attempt a direct answer rather than returning an error. Alternative: 'fail' (return error to user immediately).",
+      "alternatives": [
+        "fail",
+        "clarify"
+      ],
+      "provisional": true
+    },
+    "on_unresolved_tool": {
+      "value": "direct",
+      "reason": "When tool mode is chosen but no capability resolves, fall back to a direct LLM answer. Alternative: 'clarify' or 'fail'.",
+      "alternatives": [
+        "clarify",
+        "fail"
+      ],
+      "provisional": true
+    },
+    "on_unknown_mode_value": {
+      "value": "direct",
+      "reason": "When the LLM returns an unrecognized mode string, coerce to direct. Alternative: 'clarify' or 'fail'.",
+      "alternatives": [
+        "clarify",
+        "fail"
+      ],
+      "provisional": true
+    }
+  },
+  "verification": {
+    "_comment": "Output quality gate — runs after executor, before response. Phase 2 of NVIDIA integration plan.",
+    "enabled": {
+      "value": true,
+      "reason": "Enable output verification. When true, every pipeline run checks output quality. Set false to skip verification entirely.",
+      "provisional": true
+    },
+    "min_quality_score": {
+      "value": 0.7,
+      "reason": "Minimum quality score to accept output without retry. Below this triggers retry or escalation.",
+      "alternatives": [0.5, 0.6, 0.8],
+      "provisional": true
+    },
+    "max_retries": {
+      "value": 1,
+      "reason": "How many times to retry executor when verification fails. 0 = never retry, just report. 1 = retry once then escalate.",
+      "alternatives": [0, 2],
+      "provisional": true
+    },
+    "low_confidence_threshold": {
+      "value": 0.4,
+      "reason": "Decision confidence below this triggers a verification penalty. Matches the intuition that <40% confidence is questionable.",
+      "alternatives": [0.3, 0.5],
+      "provisional": true
+    },
+    "escalation_action": {
+      "value": "clarify",
+      "reason": "What to do when verification fails after all retries. 'clarify' = ask user for help. 'accept' = send anyway with warning.",
+      "alternatives": ["accept", "clarify"],
+      "provisional": true
+    }
+  },
+  "supervisor": {
+    "_comment": "Phase 5 — autonomous multi-step task execution. AP decomposes goals into subtasks and executes them through workers.",
+    "enabled": {
+      "value": true,
+      "reason": "Enable the supervisor loop. When true, PLAN mode triggers autonomous decomposition and execution.",
+      "provisional": true
+    },
+    "max_subtasks": {
+      "value": 15,
+      "reason": "Maximum subtasks GPT can generate per plan. Prevents unbounded decomposition.",
+      "alternatives": [10, 20],
+      "provisional": true
+    },
+    "max_retries_per_subtask": {
+      "value": 2,
+      "reason": "How many times to retry a failed subtask before marking it failed. 0 = no retries.",
+      "alternatives": [0, 1, 3],
+      "provisional": true
+    },
+    "max_total_iterations": {
+      "value": 50,
+      "reason": "Hard ceiling on total loop iterations across all subtasks and retries. Prevents runaway loops.",
+      "alternatives": [30, 100],
+      "provisional": true
+    },
+    "require_approval_before_execute": {
+      "value": true,
+      "reason": "When true, plan is returned to user for review before execution starts. False = auto-execute immediately after planning.",
+      "alternatives": [false],
+      "provisional": true
+    },
+    "terminal_timeout": {
+      "value": 120,
+      "reason": "Maximum seconds for any single terminal command. Prevents hung builds or infinite processes.",
+      "alternatives": [60, 180, 300],
+      "provisional": true
+    },
+    "parallel_subtasks": {
+      "value": true,
+      "reason": "Run independent subtasks (no shared dependencies) concurrently via asyncio.gather(). Cuts plan execution time 2-5x for plans with independent steps.",
+      "alternatives": [false],
+      "provisional": true
+    },
+    "replan_on_failure": {
+      "value": true,
+      "reason": "Phase 8E — When a subtask fails after retries, call the planner to generate replacement steps instead of marking the whole plan failed.",
+      "alternatives": [false],
+      "provisional": true
+    },
+    "max_replans": {
+      "value": 2,
+      "reason": "Legacy cap — used only when max_replans_on_failure / max_replans_checkpoint are omitted (see policy_loader fallback).",
+      "alternatives": [1, 3],
+      "provisional": true
+    },
+    "max_replans_on_failure": {
+      "value": 3,
+      "reason": "Budget for failure replan and recovery replan after a subtask fails. Separate from discovery/milestone checkpoints.",
+      "alternatives": [1, 2, 5],
+      "provisional": true
+    },
+    "max_replans_checkpoint": {
+      "value": 2,
+      "reason": "Shared budget for discovery checkpoint and milestone sanity replans.",
+      "alternatives": [1, 3],
+      "provisional": true
+    },
+    "recovery_replan_enabled": {
+      "value": true,
+      "reason": "When true and failure matches recoverable terminal patterns, use fix+re-verify recovery replan before full replan.",
+      "alternatives": [false],
+      "provisional": true
+    },
+    "recoverable_terminal_substrings": {
+      "value": ["py_compile", "pytest", "ruff ", "mypy", "compileall", "flake8"],
+      "reason": "If the failed terminal command contains one of these substrings (case-insensitive), failure may be recoverable.",
+      "provisional": true
+    },
+    "milestone_checkpoint_enabled": {
+      "value": false,
+      "reason": "When true, run an LLM sanity checkpoint every N passed subtasks (see milestone_every_n_passed_steps).",
+      "alternatives": [true],
+      "provisional": true
+    },
+    "milestone_every_n_passed_steps": {
+      "value": 0,
+      "reason": "0 = disabled. N>0 triggers milestone checkpoint when total passed subtasks is a multiple of N.",
+      "alternatives": [3, 5, 10],
+      "provisional": true
+    },
+    "discovery_checkpoint": {
+      "value": true,
+      "reason": "After discovery steps complete, evaluate whether the remaining plan still matches reality. Triggers one LLM checkpoint call per plan execution.",
+      "alternatives": [false],
+      "provisional": true
+    }
+  },
+  "content_safety": {
+    "_comment": "Phase 6E — lightweight heuristic content safety. No LLM call. Inspired by NVIDIA NeMo Guardrails input rails.",
+    "enabled": {
+      "value": true,
+      "reason": "Enable content safety checks on user input. When true, constraint layer scans for harmful intent patterns before execution.",
+      "provisional": true
+    },
+    "action": {
+      "value": "block",
+      "reason": "What to do when content safety triggers. 'block' = disallow the request. 'warn' = allow but flag in metadata.",
+      "alternatives": ["warn", "block"],
+      "provisional": true
+    }
+  },
+  "llm_parameters": {
+    "_comment": "Temperature and model settings for LLM calls. Each is a behavioral choice. To use Ollama or another OpenAI-compatible provider, set llm_base_url to its endpoint (e.g. http://localhost:11434/v1).",
+    "decision_temperature": {
+      "value": 0.1,
+      "reason": "Low temperature for the decision layer to prioritize consistency and determinism over creativity.",
+      "alternatives": [
+        0.0,
+        0.2,
+        0.3
+      ],
+      "provisional": true
+    },
+    "executor_temperature": {
+      "value": 0.3,
+      "reason": "Slightly higher than decision to allow natural-sounding direct answers.",
+      "alternatives": [
+        0.1,
+        0.5,
+        0.7
+      ],
+      "provisional": true
+    },
+    "memory_temperature": {
+      "value": 0.1,
+      "reason": "Low temperature for memory operations (classification, compression, promotion). Memory engine should be deterministic.",
+      "alternatives": [
+        0.0,
+        0.2
+      ],
+      "provisional": true
+    },
+    "decision_model": {
+      "value": "gpt-5.4",
+      "reason": "Primary model for the decision layer. Change to any OpenAI-compatible model name.",
+      "alternatives": [
+        "gpt-4o-mini",
+        "gpt-4o",
+        "gpt-4.1-mini",
+        "llama3:70b"
+      ],
+      "provisional": true
+    },
+    "memory_model": {
+      "value": "gpt-5.4-mini",
+      "reason": "GPT for compression and promotion — needs real reasoning, merge ability, no hallucination. Nemotron 4B tested and failed at multi-chunk compression (lost memory across chunks, hallucinated timelines). Previous: nemotron-3-nano:4b (over-compressed, dropped prior memory on iterative merge).",
+      "alternatives": [
+        "gpt-4o-mini",
+        "gpt-4.1-mini"
+      ],
+      "provisional": true
+    },
+    "memory_base_url": {
+      "value": null,
+      "reason": "null = OpenAI API for compression/promotion. Nemotron tested for compression — failed on multi-chunk merge (621-4K chars vs GPT's 6-9K, with hallucinated content). Local is only used for classifier via classifier_base_url. Previous: http://localhost:11434/v1.",
+      "alternatives": [
+        "http://localhost:11434/v1"
+      ],
+      "provisional": true
+    },
+    "classifier_model": {
+      "value": "gemma4:e4b",
+      "reason": "Gemma 4 E4B via local Ollama for classification. 128K context, native tool calling, Apache 2.0. Replaces Nemotron Nano 4B which had 4K context and no structured output. ~5GB VRAM on RTX 4060. $0 cost.",
+      "alternatives": [
+        "nemotron-3-nano:4b",
+        "gpt-5.4-mini",
+        "llama3:8b"
+      ],
+      "provisional": true
+    },
+    "classifier_base_url": {
+      "value": "http://localhost:11434/v1",
+      "reason": "Local Ollama for classifier. Set to null to fall back to OpenAI (uses memory_model). Gemma 4 E4B runs locally via Ollama at $0 cost.",
+      "alternatives": [
+        null,
+        "http://localhost:11434/v1"
+      ],
+      "provisional": true
+    },
+    "memory_timeout": {
+      "value": 120,
+      "reason": "Timeout in seconds for memory LLM calls. Higher than decision (30s) because memory runs in background and compression payloads can be large. Local Ollama is slower per-token but never drops the connection.",
+      "alternatives": [
+        60,
+        180,
+        300
+      ],
+      "provisional": true
+    },
+    "computer_use_dashscope_vision_model": {
+      "value": "qwen3-vl-plus",
+      "reason": "When llm_provider uses DashScope, computer.use sends one screenshot + task via OpenAI-compatible multimodal chat (no OpenAI Responses computer tool). qwen3-vl-plus is documented for image+text on compatible-mode; try qwen3.6-plus if Model Studio lists vision for that id.",
+      "alternatives": [
+        "qwen3.6-plus",
+        "qwen-vl-plus-latest"
+      ],
+      "provisional": true
+    },
+    "computer_use_default_monitor": {
+      "value": 0,
+      "reason": "Screenshot monitor index for mss: 0 = full virtual desktop (all monitors), 1 = first physical monitor, 2 = second, etc. Ignored offset when falling back to PIL (single-display grab).",
+      "alternatives": [
+        1,
+        2
+      ],
+      "provisional": true
+    },
+    "llm_base_url": {
+      "value": null,
+      "reason": "Base URL for the decision/executor LLM API. null = default OpenAI. Set to 'http://localhost:11434/v1' for Ollama, or any OpenAI-compatible endpoint.",
+      "alternatives": [
+        "http://localhost:11434/v1",
+        "http://localhost:8080/v1"
+      ],
+      "provisional": true
+    }
+  },
+  "llm_providers": {
+    "_comment": "Named routes for request-scoped llm_provider. Omit llm_provider on API requests to use llm_parameters defaults (PolicyLLM). Verify base URL for your region in Alibaba Model Studio docs.",
+    "qwen": {
+      "llm_base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "decision_model": "qwen3.5-plus",
+      "api_key_env": "dashscope",
+      "provisional": true,
+      "reason": "DashScope OpenAI-compatible Chat Completions for A/B testing against OpenAI. Requires DASHSCOPE_API_KEY.",
+      "alternatives": ["Other regional compatible-mode/v1 URLs per Alibaba docs"]
+    },
+    "qwen36": {
+      "llm_base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "decision_model": "qwen3.6-plus",
+      "executor_model": "qwen3.6-plus",
+      "planner_model": "qwen3.6-plus",
+      "api_key_env": "dashscope",
+      "thinking": true,
+      "provisional": true,
+      "reason": "Qwen 3.6 Plus with per-layer routing and thinking support. Same DashScope endpoint and DASHSCOPE_API_KEY.",
+      "alternatives": ["qwen3.5-plus via id qwen", "Other regional compatible-mode/v1 URLs per Alibaba docs"]
+    }
+  },
+  "agent_loop": {
+    "_comment": "Phase 8A — ReAct agent loop. Iterative think-act-observe cycle within a single user turn using OpenAI native tool calling.",
+    "enabled": {
+      "value": true,
+      "reason": "Enable the agent loop for multi-tool reasoning tasks. When true, AGENT mode triggers iterative tool calling.",
+      "provisional": true
+    },
+    "max_iterations": {
+      "value": 15,
+      "reason": "Hard cap on think-act-observe cycles. Raised from 10 so multi-step tasks can finish before synthesis.",
+      "alternatives": [5, 10, 20],
+      "provisional": true
+    },
+    "max_tool_calls": {
+      "value": 20,
+      "reason": "Total tool invocations across all iterations. Raised from 14 — research tasks need 15+ calls, and mid-loop compression keeps token cost manageable.",
+      "alternatives": [14, 25, 30],
+      "provisional": true
+    },
+    "timeout_seconds": {
+      "value": 180,
+      "reason": "Wall-clock kill switch. Raised from 120s for slower providers and larger tool payloads.",
+      "alternatives": [60, 120, 300],
+      "provisional": true
+    }
+  },
+  "cost_tracking": {
+    "_comment": "Phase 8F — Token usage and cost observability. Pricing is USD per 1M tokens.",
+    "enabled": {
+      "value": true,
+      "reason": "Track token consumption and estimated cost for every pipeline request.",
+      "provisional": true
+    },
+    "pricing": {
+      "gpt-5.4": { "input": 2.00, "output": 8.00 },
+      "gpt-4.1-mini": { "input": 0.40, "output": 1.60 },
+      "gpt-4.1-nano": { "input": 0.10, "output": 0.40 },
+      "qwen3.5-plus": { "input": 0.50, "output": 2.00 },
+      "qwen3.6-plus": { "input": 0.50, "output": 2.00 },
+      "qwen3-vl-plus": { "input": 0.50, "output": 2.00 }
+    },
+    "warn_at_tokens": {
+      "value": 50000,
+      "reason": "Emit warning flag in trace when a single request exceeds this token count. Raised from 30k to reduce noise on normal agent runs.",
+      "provisional": true
+    },
+    "max_tokens_per_request": {
+      "value": 200000,
+      "reason": "Hard cap — agent loop aborts if cumulative tokens exceed this. Raised from 120k for research-heavy agent tasks. Mid-loop compression keeps actual usage lower.",
+      "alternatives": [120000, 150000, 250000],
+      "provisional": true
+    }
+  },
+  "repo_index": {
+    "_comment": "Local agent tools — code.repo_snapshot / code.refresh_index caps (Phase 13 Tier 1)",
+    "default_max_metadata_files": {
+      "value": 25,
+      "reason": "Max code.metadata MCP calls per refresh_index. Prevents unbounded load.",
+      "provisional": true
+    },
+    "snapshot_summary_max_chars": {
+      "value": 6000,
+      "reason": "Max chars returned for code.repo_snapshot detail=summary",
+      "provisional": true
+    },
+    "snapshot_full_max_chars": {
+      "value": 28000,
+      "reason": "Max combined chars for code.repo_snapshot detail=full",
+      "provisional": true
+    }
+  }
+}

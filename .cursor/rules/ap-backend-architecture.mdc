@@ -1,0 +1,71 @@
+---
+description: Core architecture, governance, and logic control rules for the AP Personal AI Backend
+globs: backend/**/*.py
+alwaysApply: true
+---
+
+# AP Backend — Architecture & Governance Rules
+
+## Core Formula
+
+```
+Output = Execute( Constrain( Decision(M, T, W, G), R, P, A ) )
+```
+
+Pipeline order: **understand → decide → constrain → execute**
+
+## Three-Layer Separation (STRICT)
+
+Each layer has exactly one job. Never let a layer do another layer's job.
+
+1. **Decision** (`decision.py`) — AI brain. Determines intent: what should be done.
+   - Semantically evaluates M, T, W, G. Never keyword matching.
+   - `preferred_capability` is optional. null is valid even in TOOL mode.
+   - AI is responsible for its choices. The system never overrides them silently.
+
+2. **Constraint** (`constraint.py`) — Physics. Determines what is allowed.
+   - Produces ONLY: `allowed` (bool), `allowed_capabilities`, `approval_required`, `reason`.
+   - NEVER rewrites the decision mode. No `final_mode`. No `fallback_mode`.
+   - NEVER chooses a fallback execution path. That is the executor's job.
+
+3. **Execution** (`executor.py`) — Action. Determines what actually happens.
+   - Reads `decision.mode` directly — never a rewritten mode from constraint.
+   - If constraint blocks → executor applies policy fallback from policy.json.
+   - If AI chose TOOL without a capability → executor does NOT guess. It applies fallback.
+   - Executor never reinterprets user intent.
+
+## Pure Data Flow
+
+```
+Decision says: "I want TOOL with web.search"
+Constraint says: "Allowed. Inform user after."
+Executor does: runs web.search, adds user notice.
+
+Decision says: "I want TOOL with system.execute"
+Constraint says: "Not allowed."
+Executor does: applies policy fallback (e.g. direct answer or clarify).
+
+Decision says: "I want TOOL" (no capability specified)
+Constraint says: "Allowed. Here are available capabilities."
+Executor does: AI didn't choose → applies on_unresolved_tool fallback.
+```
+
+## Governance Lives in policy.json
+
+All defaults, thresholds, permissions, fallbacks, and LLM parameters live in `policy.json`. System prompts live in `prompts/`. Code never defines governance inline.
+
+## No Silent Governance Decisions
+
+If a new governance decision is needed:
+1. Add to `policy.json` with `"provisional": true`, `"reason"`, and `"alternatives"`
+2. Load via `policy_loader.py`
+3. Mark `⚠️ PROVISIONAL` in code comments
+
+## AI-First Always
+
+If a problem can be solved by semantic reasoning, do not replace it with hardcoded shortcuts. The executor never guesses what the AI should have chosen.
+
+## Ask Before Simplifying
+
+If you want to simplify logic, optimize behavior, or add shortcuts — ask:
+"Do you want this behavior hardcoded, or should AI handle it?"

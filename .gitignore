@@ -1,0 +1,25 @@
+# Secrets — never commit; keep local only. Use backend/.env.example as a template.
+.env
+**/.env
+backend/.env
+frontend/.env
+.env.local
+*.pem
+
+__pycache__/
+*.pyc
+.venv/
+backend/.venv/
+frontend/node_modules/
+node_modules/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.sqlite
+.DS_Store
+.playwright-mcp/

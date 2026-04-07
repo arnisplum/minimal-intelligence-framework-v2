@@ -1,0 +1,23 @@
+security:
+  max_file_size_mb: 5
+  excluded_dirs:
+    - .git
+    - node_modules
+    - __pycache__
+    - .venv
+    - dist
+    - build
+    - .mypy_cache
+    - .pytest_cache
+    - .ruff_cache
+
+cache:
+  enabled: true
+  max_size_mb: 100
+  ttl_seconds: 300
+
+language:
+  auto_install: false
+  default_max_depth: 5
+
+log_level: WARNING

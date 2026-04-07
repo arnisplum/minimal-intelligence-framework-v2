@@ -1,0 +1,84 @@
+---
+description: UI design rules, component patterns, and frontend architecture for the AP interface
+globs: frontend/**/*.{tsx,ts,css}
+alwaysApply: false
+---
+
+# AP Frontend — UI & Development Rules
+
+## Stack
+
+React + Vite + TypeScript + Tailwind CSS + shadcn/ui.
+Desktop target: Tauri wrapper later. Build web-first, wrap later.
+
+## Desktop-readiness
+
+- Never hardcode `localhost` URLs. Use `VITE_API_URL` env var everywhere.
+- Do not depend on browser-only APIs (browser notifications, browser storage for critical state).
+- Keep the UI optimized for desktop viewport. No mobile-first breakpoints needed.
+
+## Visual tone
+
+Calm, focused, premium, modern, restrained, professional.
+Feels like Linear, Notion, or ChatGPT — not a flashy startup dashboard.
+
+## Layout philosophy
+
+- Do NOT create box-in-box-in-box layouts.
+- Avoid nested bordered containers unless they serve a real functional purpose.
+- Do not wrap every section in a card. Do not place inputs inside extra panels.
+- Reduce UI chrome as much as possible. Keep component trees shallow.
+
+## Grouping order of preference
+
+Use this order before reaching for heavier elements:
+1. spacing → 2. typography → 3. subtle background contrast → 4. divider → 5. border → 6. card
+
+Borders and cards are the last resort, not the default.
+
+## Screen space
+
+- Keep layouts compact but not cramped.
+- Prefer `gap-2` / `gap-3` over large gaps.
+- Prefer `p-3` or `p-4` over `p-6` or `p-8` unless it is a major panel.
+- No giant headers. No oversized toolbars. No dead space from wrapper padding.
+
+## Containers and cards
+
+- Use plain layout sections first.
+- Card only for clearly separate content blocks.
+- If background tint is enough, skip the border. If border is enough, skip shadow.
+- Avoid shadow-heavy design.
+
+## Inputs, buttons, forms
+
+- Inputs: clean and simple. No card-per-input. Group with spacing and labels.
+- Buttons: simple, clean, unobtrusive. No extra decorative wrappers.
+- Use icon buttons only when meaning is obvious.
+- Calm primary style, subtle secondary style.
+
+## Anti-patterns (NEVER do these)
+
+- Card inside card
+- Panel inside bordered panel
+- Section with outer border + inner border + input border
+- Repeated padding layers that waste space
+- Decorative outlines around already clear content
+- Dashboard look with too many cards
+- Over-framed sidebars, over-designed widgets
+- Excessive rounding on every element
+
+## Component rules
+
+- Prefer simple reusable layout primitives.
+- Keep JSX structure clean and shallow.
+- Minimize wrapper divs. Merge layers instead of stacking containers.
+- Use shadcn/ui for interactive primitives (Button, Input, ScrollArea, Tooltip, Collapsible).
+- Do NOT use shadcn Card as the default container for everything.
+
+## Code standards
+
+- TypeScript strict mode. No `any` unless truly unavoidable.
+- One component per file. Colocate hooks with the components that use them.
+- API calls go through `src/lib/api.ts`, never inline fetch in components.
+- Types mirroring backend schemas go in `src/types/api.ts`.

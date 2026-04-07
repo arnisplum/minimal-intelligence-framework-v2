@@ -1,0 +1,71 @@
+---
+description: NVIDIA tool integration guardrails — what to use, what to avoid, and how to implement. Reference docs/nvidia-tool-integration.md for full plan.
+globs: backend/**/*.py
+alwaysApply: true
+---
+
+# NVIDIA Tool Integration Rules
+
+Full plan: `docs/nvidia-tool-integration.md` — read it before starting any NVIDIA integration work.
+
+## What We Are Integrating (and Phase Order)
+
+1. **Phase 1 — NIM + Nemotron Nano 4B for memory pipeline** (classify, compress, promote)
+2. **Phase 2 — Verification layer** (verifier.py, VerificationResult in schemas.py)
+3. **Phase 3 — Policy profiles** (policy.local.json, policy.offline.json, config inheritance in policy_loader.py)
+4. **Phase 4 — Research depth routing** (research_depth on DecisionResult, shallow/deep executor paths)
+
+Always work in phase order. Do not start a later phase until the earlier one is tested and working.
+
+## Architecture Constraints (DO NOT BREAK)
+
+- **Decision layer** stays on GPT-5.4 (cloud). Nemotron Nano 4B is too small for intent classification.
+- **Constraint layer** stays pure Python. No LLM. No NVIDIA dependency.
+- **Executor** stays on GPT-5.4 (cloud). User-facing output quality requires frontier model.
+- **Memory pipeline** moves to local NIM (Nemotron Nano 4B) — this is the only LLM backend change.
+- **Three-layer separation** is unchanged: decision → constraint → execute. Verification is a new fourth step after execution, not a replacement.
+- **policy.json** remains the single governance source. NVIDIA config goes in llm_parameters section, not in code.
+
+## Local Model Integration Rules (Phase 1 — DONE)
+
+- Nemotron Nano 4B runs via **Ollama** (not NIM — NIM OOM'd on 8GB RTX 4060 Laptop, needs 16GB+).
+- `memory_base_url` in policy.json = `http://localhost:11434/v1`. `memory_model` = `nemotron-3-nano:4b`.
+- `memory/llm.py` already supports custom `base_url` and sets `api_key="ollama"` for local endpoints.
+- Ollama is optional infrastructure. If `memory_base_url` is null, AP falls back to OpenAI. Never make Ollama a hard dependency.
+- VRAM usage: ~5 GB / 8.2 GB. Do not add a second model to GPU simultaneously.
+- NIM becomes viable with RTX 4090 (24GB) or better. Keep Docker + NVIDIA Container Toolkit installed for future use.
+
+## Verification Layer Rules
+
+- `verifier.py` is a new file at `backend/verifier.py`. It sits between executor and response, same level as decision/constraint/executor.
+- `VerificationResult` goes in `schemas.py` alongside other pipeline schemas.
+- V1 is pure Python heuristics only — no LLM calls. Check: empty output, tool-mode-no-capability, low confidence, constraint-violation.
+- Verification produces: `passed`, `quality_score`, `issues[]`, `recommendation` (accept/retry/escalate).
+- Wire into `brain.py` after `execute()`. Add `verification` field to `PipelineTrace`.
+- Verification policy lives in policy.json under `"verification"` key with `enabled`, `min_quality_score`, `max_retries`, `escalation_action`.
+- Verification never silently retries. If retry is triggered, it must be visible in PipelineTrace.
+
+## Policy Profile Rules
+
+- Base config: `policy.json` (always loaded first).
+- Overrides: `policy.{profile}.json` — only contains fields that differ from base. Deep-merged.
+- Profile selected via `AP_POLICY_PROFILE` env var. No profile = base only.
+- Profile loading goes in `policy_loader.py`. No other file should know about profiles.
+- Never duplicate the full policy.json into a profile file. Profiles are sparse overrides only.
+
+## Research Depth Rules
+
+- `research_depth` is an optional field on `DecisionResult`: `"shallow"` | `"deep"` | null.
+- Decision layer classifies this via prompt — no keyword matching.
+- Shallow = current TOOL behavior (unchanged). Deep = multi-step: decompose → search per sub-question → synthesize → verify citations.
+- Hard bounds from policy.json: `shallow_max_tool_calls`, `deep_max_tool_calls`, `deep_max_llm_turns`. Executor enforces these.
+- Deep research never runs unbounded. Kill after policy limits.
+
+## What NOT to Do
+
+- Do NOT install NeMo Agent Toolkit as a pip dependency. Adopt evaluation concepts only.
+- Do NOT add LangGraph, Dask, or PostgreSQL. AP uses markdown files and policy.json.
+- Do NOT replace AP's decision→constraint→execute pipeline with NeMo agents (ReAct, ReWOO, etc.).
+- Do NOT run Nemotron Super 120B or Nemotron 30B locally — they don't fit RTX 4060 (8 GB VRAM).
+- Do NOT add NVIDIA-specific SDK dependencies. All integration goes through OpenAI-compatible API via NIM.
+- Do NOT hardcode NIM URLs or model names in Python code. Everything goes through policy.json.

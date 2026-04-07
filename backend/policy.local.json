@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "description": "Local profile — classifier on local Ollama, everything else on OpenAI. This is the current default behavior, provided as an explicit profile for clarity.",
+    "profile": "local",
+    "usage": "AP_POLICY_PROFILE=local uvicorn main:app"
+  },
+  "llm_parameters": {
+    "classifier_model": { "value": "nemotron-3-nano:4b" },
+    "classifier_base_url": { "value": "http://localhost:11434/v1" },
+    "memory_model": { "value": "gpt-5.4-mini" },
+    "memory_base_url": { "value": null }
+  }
+}

@@ -1,0 +1,878 @@
+[
+  {
+    "capability": "web.search",
+    "description": "Search the web for current information",
+    "module": "tools.mcp_web_search",
+    "primary_arg": "query",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {"type": "string", "description": "Search query"}
+      },
+      "required": ["query"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "google.gmail.search",
+    "description": "Search the user's Gmail (read-only). Requires user_google_email or GOOGLE_WORKSPACE_DEFAULT_EMAIL; uses Google Workspace MCP.",
+    "module": "tools.mcp_google_gmail",
+    "primary_arg": "query",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {"type": "string", "description": "Gmail search query (Gmail search operators supported)"},
+        "user_google_email": {"type": "string", "description": "Google account email to search (optional if default is set in .env)"},
+        "page_size": {"type": "integer", "description": "Max messages to return (1–100)", "default": 10},
+        "page_token": {"type": "string", "description": "Pagination token from a previous response"}
+      },
+      "required": ["query"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "video.runway.generate",
+    "description": "Runway image-to-video (gen4_turbo). Requires image URL or data URI; optional text prompt. Uses runway-api-mcp-server.",
+    "module": "tools.mcp_runway",
+    "primary_arg": "promptImage",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "promptImage": {"type": "string", "description": "Source image URL or data URI"},
+        "promptText": {"type": "string", "description": "Optional motion/style prompt"},
+        "ratio": {"type": "string", "description": "Aspect ratio e.g. 1280:720", "default": "1280:720"},
+        "duration": {"type": "integer", "description": "Seconds: 5 or 10", "default": 5}
+      },
+      "required": ["promptImage"]
+    },
+    "enabled": true,
+    "requires_approval": true
+  },
+  {
+    "capability": "video.runway.image",
+    "description": "Runway text-to-image (gen4_image). Optional reference images as {uri, tag}.",
+    "module": "tools.mcp_runway",
+    "primary_arg": "promptText",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "promptText": {"type": "string", "description": "Image generation prompt"},
+        "ratio": {"type": "string", "description": "Aspect ratio e.g. 1920:1080", "default": "1920:1080"},
+        "referenceImages": {
+          "type": "array",
+          "description": "Optional reference images",
+          "items": {
+            "type": "object",
+            "properties": {
+              "uri": {"type": "string"},
+              "tag": {"type": "string"}
+            }
+          }
+        }
+      },
+      "required": ["promptText"]
+    },
+    "enabled": true,
+    "requires_approval": true
+  },
+  {
+    "capability": "video.runway.upscale",
+    "description": "Upscale a video via Runway (video URL or data URI).",
+    "module": "tools.mcp_runway",
+    "primary_arg": "videoUri",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "videoUri": {"type": "string", "description": "Video URL or data URI"}
+      },
+      "required": ["videoUri"]
+    },
+    "enabled": true,
+    "requires_approval": true
+  },
+  {
+    "capability": "video.runway.edit",
+    "description": "Runway video-to-video edit (gen4_aleph).",
+    "module": "tools.mcp_runway",
+    "primary_arg": "promptText",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "promptText": {"type": "string", "description": "Edit instruction"},
+        "videoUri": {"type": "string", "description": "Source video URL or data URI"},
+        "ratio": {"type": "string", "description": "Aspect ratio", "default": "1280:720"},
+        "referenceImages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "uri": {"type": "string"},
+              "tag": {"type": "string"}
+            }
+          }
+        }
+      },
+      "required": ["promptText", "videoUri"]
+    },
+    "enabled": true,
+    "requires_approval": true
+  },
+  {
+    "capability": "video.runway.task_status",
+    "description": "Poll Runway task by taskId (status, url when succeeded).",
+    "module": "tools.mcp_runway",
+    "primary_arg": "taskId",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "taskId": {"type": "string", "description": "Runway task id"}
+      },
+      "required": ["taskId"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "video.runway.task_cancel",
+    "description": "Cancel or delete a Runway task.",
+    "module": "tools.mcp_runway",
+    "primary_arg": "taskId",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "taskId": {"type": "string", "description": "Runway task id"}
+      },
+      "required": ["taskId"]
+    },
+    "enabled": true,
+    "requires_approval": true
+  },
+  {
+    "capability": "video.runway.org",
+    "description": "Runway organization info and credit balance.",
+    "module": "tools.mcp_runway",
+    "primary_arg": "task",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "task": {"type": "string", "description": "Optional context (ignored by API)"}
+      },
+      "required": ["task"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "filesystem.read",
+    "description": "Read a file or list directory entries (same capability; use absolute path)",
+    "module": "tools.mcp_filesystem",
+    "primary_arg": "path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {"type": "string", "description": "Absolute path to a file or directory"}
+      },
+      "required": ["path"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "filesystem.write",
+    "description": "Write content to a file on the local filesystem",
+    "module": "tools.mcp_filesystem",
+    "primary_arg": "path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {"type": "string", "description": "Absolute path to the file to write"},
+        "content": {"type": "string", "description": "Content to write to the file"}
+      },
+      "required": ["path", "content"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "filesystem.mkdir",
+    "description": "Create a directory on the local filesystem",
+    "module": "tools.mcp_filesystem",
+    "primary_arg": "path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {"type": "string", "description": "Absolute path to the directory to create"}
+      },
+      "required": ["path"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "code.analyze",
+    "description": "Get the AST / structure of a source file, or analyze whole project structure. Pass empty path for project overview.",
+    "module": "tools.mcp_treesitter",
+    "primary_arg": "path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {"type": "string", "description": "File path (bare filename or relative path). Empty string for whole project analysis."}
+      },
+      "required": []
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "code.read",
+    "description": "Read a source file via tree-sitter with optional line ranges",
+    "module": "tools.mcp_treesitter",
+    "primary_arg": "path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {"type": "string", "description": "File path (bare filename or relative path)"},
+        "start_line": {"type": "integer", "description": "Optional starting line number"},
+        "max_lines": {"type": "integer", "description": "Optional maximum lines to return"}
+      },
+      "required": ["path"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "code.metadata",
+    "description": "Get file metadata (language, size, line count) for a source file",
+    "module": "tools.mcp_treesitter",
+    "primary_arg": "path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {"type": "string", "description": "File path (bare filename or relative path)"}
+      },
+      "required": ["path"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "code.repo_snapshot",
+    "description": "Return cached repo overview and module map (from ~/.ap/memory/code or AP_CODE_INDEX_ROOT). Run code.refresh_index first if missing.",
+    "module": "local_agent_tools.repo_tools",
+    "primary_arg": "detail",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "detail": {
+          "type": "string",
+          "description": "summary (default, capped) or full (larger cap per policy repo_index)"
+        }
+      },
+      "required": []
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "code.refresh_index",
+    "description": "Rebuild repo_overview.md and module_map.json; bounded code.metadata calls on subsystem key files",
+    "module": "local_agent_tools.repo_tools",
+    "primary_arg": "max_metadata_files",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "max_metadata_files": {
+          "type": "integer",
+          "description": "Max code.metadata calls (0=skip samples; omit=policy default)"
+        }
+      },
+      "required": []
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "code.subsystem_overview",
+    "description": "Summarize a subsystem (e.g. memory, pipeline, executor) from key files and tree-sitter metadata",
+    "module": "local_agent_tools.repo_tools",
+    "primary_arg": "query",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Subsystem name or phrase (memory, tools, pipeline, …)"
+        }
+      },
+      "required": ["query"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "git.status",
+    "description": "Show working tree status of a git repository",
+    "module": "tools.mcp_git",
+    "primary_arg": "repo_path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "repo_path": {"type": "string", "description": "Absolute path to the git repository"}
+      },
+      "required": ["repo_path"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "git.log",
+    "description": "Show commit log with optional count limit",
+    "module": "tools.mcp_git",
+    "primary_arg": "repo_path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "repo_path": {"type": "string", "description": "Absolute path to the git repository"},
+        "max_count": {"type": "integer", "description": "Maximum number of commits to return (default 10)"}
+      },
+      "required": ["repo_path"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "git.diff",
+    "description": "Show differences between branches, commits, or working tree",
+    "module": "tools.mcp_git",
+    "primary_arg": "repo_path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "repo_path": {"type": "string", "description": "Absolute path to the git repository"},
+        "target": {"type": "string", "description": "Branch, commit, or ref to diff against"}
+      },
+      "required": ["repo_path"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "git.diff_staged",
+    "description": "Show changes staged for the next commit",
+    "module": "tools.mcp_git",
+    "primary_arg": "repo_path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "repo_path": {"type": "string", "description": "Absolute path to the git repository"}
+      },
+      "required": ["repo_path"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "git.diff_unstaged",
+    "description": "Show unstaged changes in the working directory",
+    "module": "tools.mcp_git",
+    "primary_arg": "repo_path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "repo_path": {"type": "string", "description": "Absolute path to the git repository"}
+      },
+      "required": ["repo_path"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "git.show",
+    "description": "Show the contents of a specific commit",
+    "module": "tools.mcp_git",
+    "primary_arg": "repo_path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "repo_path": {"type": "string", "description": "Absolute path to the git repository"},
+        "revision": {"type": "string", "description": "Commit hash or ref to show (default HEAD)"}
+      },
+      "required": ["repo_path"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "git.branch",
+    "description": "List branches in a git repository",
+    "module": "tools.mcp_git",
+    "primary_arg": "repo_path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "repo_path": {"type": "string", "description": "Absolute path to the git repository"}
+      },
+      "required": ["repo_path"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "git.add",
+    "description": "Stage file contents for the next commit",
+    "module": "tools.mcp_git",
+    "primary_arg": "repo_path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "repo_path": {"type": "string", "description": "Absolute path to the git repository"},
+        "files": {"type": "array", "items": {"type": "string"}, "description": "List of file paths to stage"}
+      },
+      "required": ["repo_path"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "git.commit",
+    "description": "Record changes to the repository",
+    "module": "tools.mcp_git",
+    "primary_arg": "repo_path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "repo_path": {"type": "string", "description": "Absolute path to the git repository"},
+        "message": {"type": "string", "description": "Commit message"}
+      },
+      "required": ["repo_path", "message"]
+    },
+    "enabled": true,
+    "requires_approval": true
+  },
+  {
+    "capability": "git.create_branch",
+    "description": "Create a new branch from an optional base branch",
+    "module": "tools.mcp_git",
+    "primary_arg": "repo_path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "repo_path": {"type": "string", "description": "Absolute path to the git repository"},
+        "branch_name": {"type": "string", "description": "Name of the new branch"},
+        "base_branch": {"type": "string", "description": "Optional base branch to create from"}
+      },
+      "required": ["repo_path", "branch_name"]
+    },
+    "enabled": true,
+    "requires_approval": true
+  },
+  {
+    "capability": "git.checkout",
+    "description": "Switch branches in a git repository",
+    "module": "tools.mcp_git",
+    "primary_arg": "repo_path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "repo_path": {"type": "string", "description": "Absolute path to the git repository"},
+        "branch_name": {"type": "string", "description": "Name of the branch to switch to"}
+      },
+      "required": ["repo_path", "branch_name"]
+    },
+    "enabled": true,
+    "requires_approval": true
+  },
+  {
+    "capability": "git.reset",
+    "description": "Unstage all staged changes",
+    "module": "tools.mcp_git",
+    "primary_arg": "repo_path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "repo_path": {"type": "string", "description": "Absolute path to the git repository"}
+      },
+      "required": ["repo_path"]
+    },
+    "enabled": true,
+    "requires_approval": true
+  },
+  {
+    "capability": "browser.navigate",
+    "description": "Open a URL and return a summary of the page content",
+    "module": "tools.browser_use",
+    "primary_arg": "url",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "url": {"type": "string", "description": "URL to navigate to"}
+      },
+      "required": ["url"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "browser.extract",
+    "description": "Navigate to a URL and extract specific structured data",
+    "module": "tools.browser_use",
+    "primary_arg": "task",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "task": {"type": "string", "description": "Description of what data to extract"},
+        "url": {"type": "string", "description": "URL to extract data from"}
+      },
+      "required": ["task"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "browser.act",
+    "description": "Perform interactive web tasks (fill forms, click buttons, submit)",
+    "module": "tools.browser_use",
+    "primary_arg": "task",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "task": {"type": "string", "description": "Description of the web task to perform"}
+      },
+      "required": ["task"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "computer.use",
+    "description": "Desktop: with OpenAI route, GPT-5.4 computer tool + local screenshot/xdotool. With DashScope (qwen/qwen36), one-shot vision: screenshot + task via multimodal chat (describe UI; no remote browser). Optional monitor: 0=all displays, 1=first monitor, 2=second, ...",
+    "module": "tools.computer_use",
+    "primary_arg": "task",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "task": {"type": "string", "description": "Description of the desktop task to perform"},
+        "monitor": {
+          "type": "integer",
+          "description": "Screenshot monitor index (mss): 0 = full virtual desktop, 1+ = physical monitor. Default from policy computer_use_default_monitor."
+        }
+      },
+      "required": ["task"]
+    },
+    "enabled": true,
+    "requires_approval": true
+  },
+  {
+    "capability": "obsidian.add_task",
+    "description": "Add a task to a daily note under the correct section",
+    "module": "tools.obsidian.tasks",
+    "primary_arg": "task",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "task": {"type": "string", "description": "Task description"},
+        "date": {"type": "string", "description": "Due date YYYY-MM-DD (default: today)"},
+        "time": {"type": "string", "description": "Time HH:MM for calendar block + reminder"},
+        "tag": {"type": "string", "description": "Tag: Arnis or AP"},
+        "priority": {"type": "string", "description": "Priority: highest|high|medium|low|lowest"}
+      },
+      "required": ["task"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.add_recurring",
+    "description": "Add a recurring task to /Tasks/Recurring.md",
+    "module": "tools.obsidian.tasks",
+    "primary_arg": "task",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "task": {"type": "string", "description": "Task description"},
+        "recurrence": {"type": "string", "description": "Recurrence rule e.g. 'every day', 'every weekday'"},
+        "time": {"type": "string", "description": "Time HH:MM"},
+        "tag": {"type": "string", "description": "Tag: Arnis or AP"},
+        "start_date": {"type": "string", "description": "Initial due date YYYY-MM-DD"}
+      },
+      "required": ["task", "recurrence"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.read_tasks",
+    "description": "Read tasks filtered by date, tag, or status",
+    "module": "tools.obsidian.tasks",
+    "primary_arg": "filter",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "filter": {"type": "string", "description": "Filter: today, tomorrow, overdue, tag:Arnis, tag:AP, date:YYYY-MM-DD, all"}
+      },
+      "required": ["filter"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.complete_task",
+    "description": "Mark a task as done [x] and append done date",
+    "module": "tools.obsidian.tasks",
+    "primary_arg": "task",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "task": {"type": "string", "description": "Task description to match"},
+        "date": {"type": "string", "description": "Date of the daily note (default: today)"}
+      },
+      "required": ["task"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.cancel_task",
+    "description": "Mark a task as cancelled [-] and append cancelled date",
+    "module": "tools.obsidian.tasks",
+    "primary_arg": "task",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "task": {"type": "string", "description": "Task description to match"},
+        "date": {"type": "string", "description": "Date of the daily note (default: today)"}
+      },
+      "required": ["task"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.move_task",
+    "description": "Move a task from one daily note to another date",
+    "module": "tools.obsidian.tasks",
+    "primary_arg": "task",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "task": {"type": "string", "description": "Task description to match"},
+        "from_date": {"type": "string", "description": "Source date YYYY-MM-DD (default: today)"},
+        "to_date": {"type": "string", "description": "Destination date YYYY-MM-DD"}
+      },
+      "required": ["task", "to_date"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.list_add",
+    "description": "Add item(s) to a named list (shopping, packing, etc.)",
+    "module": "tools.obsidian.lists",
+    "primary_arg": "item",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "item": {"type": "string", "description": "Single item to add"},
+        "items": {"type": "array", "items": {"type": "string"}, "description": "Multiple items"},
+        "list_name": {"type": "string", "description": "List name e.g. Costco, Grocery"}
+      },
+      "required": ["list_name"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.list_read",
+    "description": "Read a named list and return its items",
+    "module": "tools.obsidian.lists",
+    "primary_arg": "list_name",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "list_name": {"type": "string", "description": "List name e.g. Costco, Grocery"}
+      },
+      "required": ["list_name"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.list_check",
+    "description": "Check off / remove items from a list",
+    "module": "tools.obsidian.lists",
+    "primary_arg": "item",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "item": {"type": "string", "description": "Single item to check off"},
+        "items": {"type": "array", "items": {"type": "string"}, "description": "Multiple items"},
+        "list_name": {"type": "string", "description": "List name"},
+        "remove": {"type": "boolean", "description": "If true, remove line. If false, mark [x]. Default: true"}
+      },
+      "required": ["list_name"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.list_create",
+    "description": "Create a new list, optionally populated with items",
+    "module": "tools.obsidian.lists",
+    "primary_arg": "list_name",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "list_name": {"type": "string", "description": "Name for the new list"},
+        "items": {"type": "array", "items": {"type": "string"}, "description": "Initial items"}
+      },
+      "required": ["list_name"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.add_note",
+    "description": "Append text to the Notes section of a daily note",
+    "module": "tools.obsidian.notes",
+    "primary_arg": "content",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "content": {"type": "string", "description": "Note content to add"},
+        "date": {"type": "string", "description": "Date of daily note (default: today)"}
+      },
+      "required": ["content"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.quick_capture",
+    "description": "Quick capture an idea to /Inbox/ with optional reminder",
+    "module": "tools.obsidian.notes",
+    "primary_arg": "content",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "content": {"type": "string", "description": "The idea or thought to capture"},
+        "title": {"type": "string", "description": "Short title (auto-generated if omitted)"},
+        "reminder": {"type": "string", "description": "Reminder date YYYY-MM-DD or 'tomorrow', 'tuesday'"}
+      },
+      "required": ["content"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.save_favorite",
+    "description": "Add an item to a favorites collection",
+    "module": "tools.obsidian.notes",
+    "primary_arg": "content",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "content": {"type": "string", "description": "Item to save (text, URL, etc.)"},
+        "collection": {"type": "string", "description": "Collection name e.g. 'Morning Music', 'Tools'"}
+      },
+      "required": ["content", "collection"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.ensure_daily",
+    "description": "Create today's daily note from template if it doesn't exist",
+    "module": "tools.obsidian.vault",
+    "primary_arg": "date",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "date": {"type": "string", "description": "Date YYYY-MM-DD (default: today)"}
+      },
+      "required": []
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.read_file",
+    "description": "Read any file from the Obsidian vault",
+    "module": "tools.obsidian.vault",
+    "primary_arg": "path",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {"type": "string", "description": "Vault-relative path e.g. 'Daily/2026-04-05.md'"}
+      },
+      "required": ["path"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.list_folder",
+    "description": "List files and folders in a vault directory",
+    "module": "tools.obsidian.vault",
+    "primary_arg": "folder",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "folder": {"type": "string", "description": "Vault-relative folder path (empty for root)"}
+      },
+      "required": []
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.search",
+    "description": "Full-text search across vault markdown files",
+    "module": "tools.obsidian.vault",
+    "primary_arg": "query",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {"type": "string", "description": "Text to search for"}
+      },
+      "required": ["query"]
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "obsidian.read_calendar",
+    "description": "List vault tasks on a date range for calendar views (aggregates Daily notes and dated tasks)",
+    "module": "tools.obsidian.calendar",
+    "primary_arg": "start",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "start": {"type": "string", "description": "Range start YYYY-MM-DD (omit with end for current month)"},
+        "end": {"type": "string", "description": "Range end YYYY-MM-DD (omit = same month as start)"}
+      },
+      "required": []
+    },
+    "enabled": true,
+    "requires_approval": false
+  },
+  {
+    "capability": "system.context",
+    "description": "Read-only snapshot: hardware, OS, CLI tools, models, AP code root, Obsidian vault path from ~/.ap/memory/system scan",
+    "module": "tools.system_context",
+    "primary_arg": "detail",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "detail": {
+          "type": "string",
+          "description": "summary (default JSON) or full for verbose text block"
+        }
+      },
+      "required": []
+    },
+    "enabled": true,
+    "requires_approval": false
+  }
+]
